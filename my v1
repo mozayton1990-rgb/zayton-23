@@ -1,0 +1,184 @@
+{
+  "name": "my-classifieds",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.2.0"
+  }
+}
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()]
+})
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classifieds Ads</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App'
+import './index.css'
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)
+body {
+  font-family: Arial, sans-serif;
+  background: #f9f9f9;
+  margin: 0;
+  padding: 20px;
+}
+h1 {
+  text-align: center;
+}
+.ads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+.ad-card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  width: 280px;
+}
+button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background: #007bff;
+  color: white;
+  cursor: pointer;
+}
+button:hover {
+  background: #0056b3;
+}
+form {
+  margin: 20px auto;
+  max-width: 400px;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+form input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+}
+import React, { useState } from 'react'
+
+export default function AdCard({ title, price, years, downPaymentPercent }) {
+  const [showCalc, setShowCalc] = useState(false)
+
+  const downPayment = (price * downPaymentPercent) / 100
+  const remaining = price - downPayment
+  const months = years * 12
+  const monthly = remaining / months
+  const quarterly = monthly * 3
+
+  return (
+    <div className="ad-card">
+      <h3>{title}</h3>
+      <p>السعر: {price.toLocaleString()} جنيه</p>
+      <button onClick={() => setShowCalc(!showCalc)}>احسب القسط</button>
+      {showCalc && (
+        <div>
+          <p>المقدم: {downPayment.toLocaleString()} جنيه</p>
+          <p>القسط الشهري: {monthly.toLocaleString()} جنيه</p>
+          <p>القسط ربع السنوي: {quarterly.toLocaleString()} جنيه</p>
+        </div>
+      )}
+    </div>
+  )
+}
+import React, { useState } from 'react'
+import AdCard from './components/AdCard'
+
+export default function App() {
+  const [ads, setAds] = useState([
+    { title: 'شقة 120م في القاهرة', price: 1200000, years: 10, downPaymentPercent: 20 },
+    { title: 'فيلا في التجمع', price: 5000000, years: 15, downPaymentPercent: 25 }
+  ])
+
+  const [form, setForm] = useState({ title: '', price: '', years: '', downPaymentPercent: '' })
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setAds([...ads, {
+      title: form.title,
+      price: Number(form.price),
+      years: Number(form.years),
+      downPaymentPercent: Number(form.downPaymentPercent)
+    }])
+    setForm({ title: '', price: '', years: '', downPaymentPercent: '' })
+  }
+
+  return (
+    <div>
+      <h1>إعلانات العقارات</h1>
+
+      <form onSubmit={handleSubmit}>
+        <input 
+          type="text" 
+          placeholder="عنوان الإعلان" 
+          value={form.title} 
+          onChange={e => setForm({...form, title: e.target.value})} 
+          required 
+        />
+        <input 
+          type="number" 
+          placeholder="السعر" 
+          value={form.price} 
+          onChange={e => setForm({...form, price: e.target.value})} 
+          required 
+        />
+        <input 
+          type="number" 
+          placeholder="عدد السنين" 
+          value={form.years} 
+          onChange={e => setForm({...form, years: e.target.value})} 
+          required 
+        />
+        <input 
+          type="number" 
+          placeholder="نسبة المقدم %" 
+          value={form.downPaymentPercent} 
+          onChange={e => setForm({...form, downPaymentPercent: e.target.value})} 
+          required 
+        />
+        <button type="submit">أضف إعلان</button>
+      </form>
+
+      <div className="ads">
+        {ads.map((ad, i) => (
+          <AdCard key={i} {...ad} />
+        ))}
+      </div>
+    </div>
+  )
+}
